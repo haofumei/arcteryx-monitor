@@ -3,7 +3,7 @@ import smtplib
 from email.message import EmailMessage
 from playwright.sync_api import sync_playwright
 
-URL = "https://arcteryx.com/us/en/shop/mens/strato-jacket-0564?_br_psugg_q=strato&search_type=top&search_term=strato&colour=17687"
+URL = "https://arcteryx.com/us/en/shop/mens/strato-jacket-0564?colour=17687"
 EMAIL_USER = os.environ.get("EMAIL_USER")
 EMAIL_PASS = os.environ.get("EMAIL_PASS")
 TO_EMAIL = os.environ.get("TO_EMAIL")
@@ -28,11 +28,12 @@ def main():
         page = browser.new_page(
             user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         )
-        page.goto(URL, wait_until="networkidle", timeout=60000)
+        # 改成 domcontentloaded，不要死等 networkidle
+        page.goto(URL, wait_until="domcontentloaded", timeout=60000)
 
-        # 等价格元素加载出来再读，避免网页还没渲染完误报
+        # 直接等价格元素出现并读取
         price_el = page.locator(PRICE_SELECTOR).first
-        price_el.wait_for(state="visible", timeout=15000)
+        price_el.wait_for(state="visible", timeout=30000)
         price_text = price_el.inner_text().strip()
         print("当前抓到的价格:", price_text)
 
