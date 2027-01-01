@@ -37,7 +37,7 @@ def main():
         price_text = price_el.inner_text().strip()
         print("当前抓到的价格:", price_text)
 
-        if "$900" in price_text:
+        if "$900" not in price_text:
             send_email(
                 "🚨 Strato Jacket Black/Mongoose 降价提醒",
                 f"当前价格已变为：{price_text}\n快去官网确认：\n{URL}"
